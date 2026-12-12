@@ -8,6 +8,8 @@ import {
   AgentControlMessageSchema,
   Band,
   TrxAntenna,
+  TrxFunction,
+  TrxLevel,
   TrxVfoFlag,
   TrxVfoMode,
   TrxVfoOperation,
@@ -72,6 +74,28 @@ const messages = {
           antenna: [],
         },
       ],
+    },
+  }),
+  level: transceiver({
+    case: "levelMessage",
+    value: { vfoId: 1, level: TrxLevel.SQUELCH, value: 0.5 },
+  }),
+  function: transceiver({
+    case: "functionMessage",
+    value: { vfoId: 1, function: TrxFunction.NOISE_REDUCTION, enabled: true },
+  }),
+  filter: transceiver({ case: "filterMessage", value: { vfoId: 1, widthHz: 2400 } }),
+  capabilities_controls: transceiver({
+    case: "trxCapabilitiesMessage",
+    value: {
+      rigModel: 1,
+      levels: [
+        { level: TrxLevel.SQUELCH, readable: true, settable: true, min: 0, max: 1, step: 0.25 },
+        { level: TrxLevel.PREAMP, readable: true, settable: false, min: 0, max: 20, step: 0 },
+      ],
+      functions: [{ function: TrxFunction.NOISE_BLANKER, readable: true, settable: true }],
+      preampDb: [10, 20],
+      filters: [{ mode: TrxVfoMode.USB, normalWidthHz: 2400, widthsHz: [1800, 2400, 3000] }],
     },
   }),
   empty: create(AgentControlMessageSchema),
