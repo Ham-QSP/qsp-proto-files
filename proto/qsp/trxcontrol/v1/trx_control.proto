@@ -26,6 +26,9 @@ message TransceiverMessage {
     TrxBandMessage band_message = 3;
     TrxCapabilitiesMessage trx_capabilities_message = 4;
     TrxVfoOperationMessage trx_vfo_message = 5;
+    TrxLevelMessage level_message = 6;
+    TrxFunctionMessage function_message = 7;
+    TrxFilterMessage filter_message = 8;
   }
 }
 
@@ -48,12 +51,65 @@ message TrxVfoOperationMessage {
   TrxVfoOperation operation = 2;
 }
 
+// A level of the receiver (squelch, noise reduction...), read from the rig or set on it.
+message TrxLevelMessage {
+  uint32 vfo_id = 1;
+  TrxLevel level = 2;
+  // In the unit of the level, see TrxLevel
+  float value = 3;
+}
+
+// A function of the rig switched on or off (noise reduction, noise blanker...).
+message TrxFunctionMessage {
+  uint32 vfo_id = 1;
+  TrxFunction function = 2;
+  bool enabled = 3;
+}
+
+// The width of the receive filter (passband) of the current mode.
+message TrxFilterMessage {
+  uint32 vfo_id = 1;
+  uint32 width_hz = 2;
+}
+
 message TrxCapabilitiesMessage {
   uint32 rig_model = 1;
   string model_name = 2;
   string manufacturer_name = 3;
   repeated RigFrequencyRangeMessage rx_frequency_ranges = 4;
   repeated RigFrequencyRangeMessage tx_frequency_ranges = 5;
+  // The levels the rig can read and/or set; a level that is not listed is not available
+  repeated TrxLevelCapability levels = 6;
+  // The functions the rig can read and/or set
+  repeated TrxFunctionCapability functions = 7;
+  // The values of the preamplifier the rig offers, in dB (without 0, which is "off")
+  repeated uint32 preamp_db = 8;
+  // The receive filter widths of each mode; a mode that is not listed has no choice of filter
+  repeated TrxModeFilters filters = 9;
+}
+
+message TrxLevelCapability {
+  TrxLevel level = 1;
+  bool readable = 2;
+  bool settable = 3;
+  // The range of the values, and the step between two of them (0: not given by the rig)
+  float min = 4;
+  float max = 5;
+  float step = 6;
+}
+
+message TrxFunctionCapability {
+  TrxFunction function = 1;
+  bool readable = 2;
+  bool settable = 3;
+}
+
+message TrxModeFilters {
+  TrxVfoMode mode = 1;
+  // The width the rig takes by default in this mode
+  uint32 normal_width_hz = 2;
+  // The widths it offers, narrowest first
+  repeated uint32 widths_hz = 3;
 }
 
 message RigFrequencyRangeMessage {
@@ -64,6 +120,24 @@ message RigFrequencyRangeMessage {
   repeated TrxVfoFlag vfo = 5;
   repeated TrxAntenna antenna = 6;
   optional string label = 7;
+}
+
+enum TrxLevel {
+  TRX_LEVEL_UNSPECIFIED = 0;
+  // Squelch: 0.0 (open) to 1.0 (closed)
+  TRX_LEVEL_SQUELCH = 1;
+  // Noise reduction: 0.0 to 1.0
+  TRX_LEVEL_NOISE_REDUCTION = 2;
+  // Noise blanker: 0.0 to 1.0
+  TRX_LEVEL_NOISE_BLANKER = 3;
+  // Preamplifier: gain in dB, 0 when off
+  TRX_LEVEL_PREAMP = 4;
+}
+
+enum TrxFunction {
+  TRX_FUNCTION_UNSPECIFIED = 0;
+  TRX_FUNCTION_NOISE_REDUCTION = 1;
+  TRX_FUNCTION_NOISE_BLANKER = 2;
 }
 
 enum TrxVfoFlag {

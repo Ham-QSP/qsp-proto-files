@@ -7,8 +7,10 @@ use prost::Message;
 use qsp_proto_files::qsp::message::v1::{
     agent_control_message, agent_message, transceiver_message, AgentControlMessage, AgentMessage,
     Band, HelloCommand, RigFrequencyRangeMessage, TransceiverMessage, TrxAntenna, TrxBandMessage,
-    TrxCapabilitiesMessage, TrxFrequencyMessage, TrxModeMessage, TrxVfoFlag, TrxVfoMode,
-    TrxVfoOperation, TrxVfoOperationMessage,
+    TrxCapabilitiesMessage, TrxFilterMessage, TrxFrequencyMessage, TrxFunction,
+    TrxFunctionCapability, TrxFunctionMessage, TrxLevel, TrxLevelCapability, TrxLevelMessage,
+    TrxModeFilters, TrxModeMessage, TrxVfoFlag, TrxVfoMode, TrxVfoOperation,
+    TrxVfoOperationMessage,
 };
 
 const FIXTURES: &str = include_str!("../../../testdata/agent_control_messages.txt");
@@ -116,6 +118,66 @@ fn messages() -> BTreeMap<&'static str, AgentControlMessage> {
                     antenna: vec![],
                     label: None,
                 }],
+                ..Default::default()
+            })),
+        ),
+        (
+            "level",
+            transceiver(Trx::LevelMessage(TrxLevelMessage {
+                vfo_id: 1,
+                level: TrxLevel::Squelch.into(),
+                value: 0.5,
+            })),
+        ),
+        (
+            "function",
+            transceiver(Trx::FunctionMessage(TrxFunctionMessage {
+                vfo_id: 1,
+                function: TrxFunction::NoiseReduction.into(),
+                enabled: true,
+            })),
+        ),
+        (
+            "filter",
+            transceiver(Trx::FilterMessage(TrxFilterMessage {
+                vfo_id: 1,
+                width_hz: 2400,
+            })),
+        ),
+        (
+            "capabilities_controls",
+            transceiver(Trx::TrxCapabilitiesMessage(TrxCapabilitiesMessage {
+                rig_model: 1,
+                levels: vec![
+                    TrxLevelCapability {
+                        level: TrxLevel::Squelch.into(),
+                        readable: true,
+                        settable: true,
+                        min: 0.0,
+                        max: 1.0,
+                        step: 0.25,
+                    },
+                    TrxLevelCapability {
+                        level: TrxLevel::Preamp.into(),
+                        readable: true,
+                        settable: false,
+                        min: 0.0,
+                        max: 20.0,
+                        step: 0.0,
+                    },
+                ],
+                functions: vec![TrxFunctionCapability {
+                    function: TrxFunction::NoiseBlanker.into(),
+                    readable: true,
+                    settable: true,
+                }],
+                preamp_db: vec![10, 20],
+                filters: vec![TrxModeFilters {
+                    mode: TrxVfoMode::Usb.into(),
+                    normal_width_hz: 2400,
+                    widths_hz: vec![1800, 2400, 3000],
+                }],
+                ..Default::default()
             })),
         ),
         ("empty", AgentControlMessage::default()),
