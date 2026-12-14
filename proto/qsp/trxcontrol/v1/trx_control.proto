@@ -29,6 +29,7 @@ message TransceiverMessage {
     TrxLevelMessage level_message = 6;
     TrxFunctionMessage function_message = 7;
     TrxFilterMessage filter_message = 8;
+    TrxPowerMessage power_message = 9;
   }
 }
 
@@ -86,6 +87,24 @@ message TrxCapabilitiesMessage {
   repeated uint32 preamp_db = 8;
   // The receive filter widths of each mode; a mode that is not listed has no choice of filter
   repeated TrxModeFilters filters = 9;
+  // Absent: the rig can be neither read nor powered on or off from the agent
+  TrxPowerCapability power = 10;
+}
+
+// Whether the rig is on: read from the rig, or asked of it
+message TrxPowerMessage {
+  TrxPowerState state = 1;
+}
+
+enum TrxPowerState {
+  TRX_POWER_STATE_UNSPECIFIED = 0;
+  TRX_POWER_STATE_OFF = 1;
+  TRX_POWER_STATE_ON = 2;
+}
+
+message TrxPowerCapability {
+  bool readable = 1;
+  bool settable = 2;
 }
 
 message TrxLevelCapability {
