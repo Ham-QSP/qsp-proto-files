@@ -61,94 +61,94 @@ message HelloCommand {
 
 message TransceiverMessage {
   oneof transceiver_message {
-    TrxFrequencyMessage frequency_message = 1;
-    TrxModeMessage mode_message = 2;
-    TrxBandMessage band_message = 3;
-    TrxCapabilitiesMessage trx_capabilities_message = 4;
-    TrxVfoOperationMessage trx_vfo_message = 5;
-    TrxLevelMessage level_message = 6;
-    TrxFunctionMessage function_message = 7;
-    TrxFilterMessage filter_message = 8;
-    TrxPowerMessage power_message = 9;
+    RigFrequencyMessage frequency_message = 1;
+    RigModeMessage mode_message = 2;
+    RigBandMessage band_message = 3;
+    RigCapabilitiesMessage rig_capabilities_message = 4;
+    RigVfoOperationMessage rig_vfo_message = 5;
+    RigLevelMessage level_message = 6;
+    RigFunctionMessage function_message = 7;
+    RigFilterMessage filter_message = 8;
+    RigPowerMessage power_message = 9;
   }
 }
 
-message TrxFrequencyMessage {
+message RigFrequencyMessage {
   uint32 vfo_id = 1;
   uint64 frequency = 2;
 }
 
-message TrxModeMessage {
+message RigModeMessage {
   uint32 vfo_id = 1;
-  TrxVfoMode mode = 2;
+  RigVfoMode mode = 2;
 }
 
-message TrxBandMessage {
+message RigBandMessage {
   uint32 vfo_id = 1;
   Band band = 2;
 }
-message TrxVfoOperationMessage {
+message RigVfoOperationMessage {
   uint32 vfo_id = 1;
-  TrxVfoOperation operation = 2;
+  RigVfoOperation operation = 2;
 }
 
 // A level of the receiver (squelch, noise reduction...), read from the rig or set on it.
-message TrxLevelMessage {
+message RigLevelMessage {
   uint32 vfo_id = 1;
-  TrxLevel level = 2;
-  // In the unit of the level, see TrxLevel
+  RigLevel level = 2;
+  // In the unit of the level, see RigLevel
   float value = 3;
 }
 
 // A function of the rig switched on or off (noise reduction, noise blanker...).
-message TrxFunctionMessage {
+message RigFunctionMessage {
   uint32 vfo_id = 1;
-  TrxFunction function = 2;
+  RigFunction function = 2;
   bool enabled = 3;
 }
 
 // The width of the receive filter (passband) of the current mode.
-message TrxFilterMessage {
+message RigFilterMessage {
   uint32 vfo_id = 1;
   uint32 width_hz = 2;
 }
 
-message TrxCapabilitiesMessage {
+message RigCapabilitiesMessage {
   uint32 rig_model = 1;
   string model_name = 2;
   string manufacturer_name = 3;
   repeated RigFrequencyRangeMessage rx_frequency_ranges = 4;
   repeated RigFrequencyRangeMessage tx_frequency_ranges = 5;
   // The levels the rig can read and/or set; a level that is not listed is not available
-  repeated TrxLevelCapability levels = 6;
+  repeated RigLevelCapability levels = 6;
   // The functions the rig can read and/or set
-  repeated TrxFunctionCapability functions = 7;
+  repeated RigFunctionCapability functions = 7;
   // The values of the preamplifier the rig offers, in dB (without 0, which is "off")
   repeated uint32 preamp_db = 8;
   // The receive filter widths of each mode; a mode that is not listed has no choice of filter
-  repeated TrxModeFilters filters = 9;
+  repeated RigModeFilters filters = 9;
   // Absent: the rig can be neither read nor powered on or off from the agent
-  TrxPowerCapability power = 10;
+  RigPowerCapability power = 10;
 }
 
 // Whether the rig is on: read from the rig, or asked of it
-message TrxPowerMessage {
-  TrxPowerState state = 1;
+message RigPowerMessage {
+  RigPowerState state = 1;
 }
 
-enum TrxPowerState {
-  TRX_POWER_STATE_UNSPECIFIED = 0;
-  TRX_POWER_STATE_OFF = 1;
-  TRX_POWER_STATE_ON = 2;
+enum RigPowerState {
+  RIG_POWER_STATE_UNSPECIFIED = 0;
+  RIG_POWER_STATE_OFF = 1;
+  RIG_POWER_STATE_ON = 2;
 }
 
-message TrxPowerCapability {
+message RigPowerCapability {
   bool readable = 1;
   bool settable = 2;
 }
 
-message TrxLevelCapability {
-  TrxLevel level = 1;
+message RigLevelCapability {
+  RigLevel level = 1;
   bool readable = 2;
   bool settable = 3;
   // The range of the values, and the step between two of them (0: not given by the rig)
@@ -157,14 +157,14 @@ message TrxLevelCapability {
   float step = 6;
 }
 
-message TrxFunctionCapability {
-  TrxFunction function = 1;
+message RigFunctionCapability {
+  RigFunction function = 1;
   bool readable = 2;
   bool settable = 3;
 }
 
-message TrxModeFilters {
-  TrxVfoMode mode = 1;
+message RigModeFilters {
+  RigVfoMode mode = 1;
   // The width the rig takes by default in this mode
   uint32 normal_width_hz = 2;
   // The widths it offers, narrowest first
@@ -175,98 +175,98 @@ message RigFrequencyRangeMessage {
   uint32 list_id = 1;
   uint64 lower_frequency_hz = 2;
   uint64 upper_frequency_hz = 3;
-  repeated TrxVfoMode modes = 4;
-  repeated TrxVfoFlag vfo = 5;
-  repeated TrxAntenna antenna = 6;
+  repeated RigVfoMode modes = 4;
+  repeated RigVfoFlag vfo = 5;
+  repeated RigAntenna antenna = 6;
   optional string label = 7;
 }
 
-enum TrxLevel {
-  TRX_LEVEL_UNSPECIFIED = 0;
+enum RigLevel {
+  RIG_LEVEL_UNSPECIFIED = 0;
   // Squelch: 0.0 (open) to 1.0 (closed)
-  TRX_LEVEL_SQUELCH = 1;
+  RIG_LEVEL_SQUELCH = 1;
   // Noise reduction: 0.0 to 1.0
-  TRX_LEVEL_NOISE_REDUCTION = 2;
+  RIG_LEVEL_NOISE_REDUCTION = 2;
   // Noise blanker: 0.0 to 1.0
-  TRX_LEVEL_NOISE_BLANKER = 3;
+  RIG_LEVEL_NOISE_BLANKER = 3;
   // Preamplifier: gain in dB, 0 when off
-  TRX_LEVEL_PREAMP = 4;
+  RIG_LEVEL_PREAMP = 4;
 }
 
-enum TrxFunction {
-  TRX_FUNCTION_UNSPECIFIED = 0;
-  TRX_FUNCTION_NOISE_REDUCTION = 1;
-  TRX_FUNCTION_NOISE_BLANKER = 2;
+enum RigFunction {
+  RIG_FUNCTION_UNSPECIFIED = 0;
+  RIG_FUNCTION_NOISE_REDUCTION = 1;
+  RIG_FUNCTION_NOISE_BLANKER = 2;
 }
 
-enum TrxVfoFlag {
-  TRX_VFO_FLAG_UNSPECIFIED = 0;
-  TRX_VFO_FLAG_A = 1;
-  TRX_VFO_FLAG_B = 2;
-  TRX_VFO_FLAG_C = 3;
-  TRX_VFO_FLAG_SUB_C = 4;
-  TRX_VFO_FLAG_MAIN_C = 5;
-  TRX_VFO_FLAG_OTHER = 6;
-  TRX_VFO_FLAG_SUB_A = 7;
-  TRX_VFO_FLAG_SUB_B = 8;
-  TRX_VFO_FLAG_MAIN_A = 9;
-  TRX_VFO_FLAG_MAIN_B = 10;
-  TRX_VFO_FLAG_SUB = 11;
-  TRX_VFO_FLAG_MAIN = 12;
-  TRX_VFO_FLAG_VFO = 13;
-  TRX_VFO_FLAG_MEM = 14;
-  TRX_VFO_FLAG_CURR = 15;
-  TRX_VFO_FLAG_TX_FLAG = 16;
+enum RigVfoFlag {
+  RIG_VFO_FLAG_UNSPECIFIED = 0;
+  RIG_VFO_FLAG_A = 1;
+  RIG_VFO_FLAG_B = 2;
+  RIG_VFO_FLAG_C = 3;
+  RIG_VFO_FLAG_SUB_C = 4;
+  RIG_VFO_FLAG_MAIN_C = 5;
+  RIG_VFO_FLAG_OTHER = 6;
+  RIG_VFO_FLAG_SUB_A = 7;
+  RIG_VFO_FLAG_SUB_B = 8;
+  RIG_VFO_FLAG_MAIN_A = 9;
+  RIG_VFO_FLAG_MAIN_B = 10;
+  RIG_VFO_FLAG_SUB = 11;
+  RIG_VFO_FLAG_MAIN = 12;
+  RIG_VFO_FLAG_VFO = 13;
+  RIG_VFO_FLAG_MEM = 14;
+  RIG_VFO_FLAG_CURR = 15;
+  RIG_VFO_FLAG_TX_FLAG = 16;
 }
 
-enum TrxAntenna {
-  TRX_ANTENNA_UNSPECIFIED = 0;
-  TRX_ANTENNA_1 = 1;
-  TRX_ANTENNA_2 = 2;
-  TRX_ANTENNA_3 = 3;
-  TRX_ANTENNA_4 = 4;
-  TRX_ANTENNA_5 = 5;
-  TRX_ANTENNA_6 = 6;
-  TRX_ANTENNA_7 = 7;
-  TRX_ANTENNA_8 = 8;
+enum RigAntenna {
+  RIG_ANTENNA_UNSPECIFIED = 0;
+  RIG_ANTENNA_1 = 1;
+  RIG_ANTENNA_2 = 2;
+  RIG_ANTENNA_3 = 3;
+  RIG_ANTENNA_4 = 4;
+  RIG_ANTENNA_5 = 5;
+  RIG_ANTENNA_6 = 6;
+  RIG_ANTENNA_7 = 7;
+  RIG_ANTENNA_8 = 8;
 }
 
-enum TrxVfoMode {
-  TRX_VFO_MODE_UNSPECIFIED = 0;
-  TRX_VFO_MODE_CW = 1;
-  TRX_VFO_MODE_USB = 2;
-  TRX_VFO_MODE_LSB = 3;
-  TRX_VFO_MODE_RTTY = 4;
-  TRX_VFO_MODE_FM = 5;
-  TRX_VFO_MODE_WFM = 6;
-  TRX_VFO_MODE_CWR = 7;
-  TRX_VFO_MODE_RTTYR = 8;
-  TRX_VFO_MODE_AMS = 9;
-  TRX_VFO_MODE_PKTLSB = 10;
-  TRX_VFO_MODE_PKTUSB = 11;
-  TRX_VFO_MODE_PKTFM = 12;
-  TRX_VFO_MODE_ECSSUSB = 13;
-  TRX_VFO_MODE_EXSSLSB = 14;
-  TRX_VFO_MODE_FAX = 15;
-  TRX_VFO_MODE_SAM = 16;
-  TRX_VFO_MODE_DSB = 17;
-  TRX_VFO_MODE_FMN = 18;
-  TRX_VFO_MODE_PKTAM = 19;
-  TRX_VFO_MODE_P25 = 20;
-  TRX_VFO_MODE_DSTAR = 21;
-  TRX_VFO_MODE_DPMR = 22;
-  TRX_VFO_MODE_NXDNVN = 23;
-  TRX_VFO_MODE_NXDN_N = 24;
-  TRX_VFO_MODE_DCR = 25;
-  TRX_VFO_MODE_AMN = 26;
-  TRX_VFO_MODE_PSK = 27;
-  TRX_VFO_MODE_PSKR = 28;
-  TRX_VFO_MODE_DD = 29;
-  TRX_VFO_MODE_C4FM = 30;
-  TRX_VFO_MODE_PKTFMN = 31;
-  TRX_VFO_MODE_SPEC = 32;
-  TRX_VFO_MODE_CWN = 33;
-  TRX_VFO_MODE_AM = 34;
+enum RigVfoMode {
+  RIG_VFO_MODE_UNSPECIFIED = 0;
+  RIG_VFO_MODE_CW = 1;
+  RIG_VFO_MODE_USB = 2;
+  RIG_VFO_MODE_LSB = 3;
+  RIG_VFO_MODE_RTTY = 4;
+  RIG_VFO_MODE_FM = 5;
+  RIG_VFO_MODE_WFM = 6;
+  RIG_VFO_MODE_CWR = 7;
+  RIG_VFO_MODE_RTTYR = 8;
+  RIG_VFO_MODE_AMS = 9;
+  RIG_VFO_MODE_PKTLSB = 10;
+  RIG_VFO_MODE_PKTUSB = 11;
+  RIG_VFO_MODE_PKTFM = 12;
+  RIG_VFO_MODE_ECSSUSB = 13;
+  RIG_VFO_MODE_EXSSLSB = 14;
+  RIG_VFO_MODE_FAX = 15;
+  RIG_VFO_MODE_SAM = 16;
+  RIG_VFO_MODE_DSB = 17;
+  RIG_VFO_MODE_FMN = 18;
+  RIG_VFO_MODE_PKTAM = 19;
+  RIG_VFO_MODE_P25 = 20;
+  RIG_VFO_MODE_DSTAR = 21;
+  RIG_VFO_MODE_DPMR = 22;
+  RIG_VFO_MODE_NXDNVN = 23;
+  RIG_VFO_MODE_NXDN_N = 24;
+  RIG_VFO_MODE_DCR = 25;
+  RIG_VFO_MODE_AMN = 26;
+  RIG_VFO_MODE_PSK = 27;
+  RIG_VFO_MODE_PSKR = 28;
+  RIG_VFO_MODE_DD = 29;
+  RIG_VFO_MODE_C4FM = 30;
+  RIG_VFO_MODE_PKTFMN = 31;
+  RIG_VFO_MODE_SPEC = 32;
+  RIG_VFO_MODE_CWN = 33;
+  RIG_VFO_MODE_AM = 34;
 }
 
 enum Band {
@@ -297,8 +297,8 @@ enum Band {
   BAND_12MM = 24;
 }
 
-enum TrxVfoOperation {
-  TRX_VFO_OPERATION_UNSPECIFIED = 0;
-  TRX_VFO_OPERATION_BAND_UP = 1;
-  TRX_VFO_OPERATION_BAND_DOWN = 2;
+enum RigVfoOperation {
+  RIG_VFO_OPERATION_UNSPECIFIED = 0;
+  RIG_VFO_OPERATION_BAND_UP = 1;
+  RIG_VFO_OPERATION_BAND_DOWN = 2;
 }

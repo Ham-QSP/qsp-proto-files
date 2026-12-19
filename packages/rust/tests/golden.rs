@@ -6,12 +6,11 @@ use std::collections::BTreeMap;
 use prost::Message;
 use qsp_proto_files::qsp::message::v1::{
     agent_control_message, agent_message, transceiver_message, AgentControlMessage, AgentMessage,
-    AgentStatusMessage, AgentSubsystem, Band, HelloCommand, RigFrequencyRangeMessage,
-    SubsystemState, SubsystemStatus, SubsystemStep, TransceiverMessage, TrxAntenna, TrxBandMessage,
-    TrxCapabilitiesMessage, TrxFilterMessage, TrxFrequencyMessage, TrxFunction,
-    TrxFunctionCapability, TrxFunctionMessage, TrxLevel, TrxLevelCapability, TrxLevelMessage,
-    TrxModeFilters, TrxModeMessage, TrxVfoFlag, TrxVfoMode, TrxVfoOperation,
-    TrxVfoOperationMessage,
+    AgentStatusMessage, AgentSubsystem, Band, HelloCommand, RigAntenna, RigBandMessage,
+    RigCapabilitiesMessage, RigFilterMessage, RigFrequencyMessage, RigFrequencyRangeMessage,
+    RigFunction, RigFunctionCapability, RigFunctionMessage, RigLevel, RigLevelCapability,
+    RigLevelMessage, RigModeFilters, RigModeMessage, RigVfoFlag, RigVfoMode, RigVfoOperation,
+    RigVfoOperationMessage, SubsystemState, SubsystemStatus, SubsystemStep, TransceiverMessage,
 };
 
 const FIXTURES: &str = include_str!("../../../testdata/agent_control_messages.txt");
@@ -48,7 +47,7 @@ fn transceiver(message: transceiver_message::TransceiverMessage) -> AgentControl
 }
 
 fn messages() -> BTreeMap<&'static str, AgentControlMessage> {
-    use transceiver_message::TransceiverMessage as Trx;
+    use transceiver_message::TransceiverMessage as Rig;
 
     BTreeMap::from([
         (
@@ -87,35 +86,35 @@ fn messages() -> BTreeMap<&'static str, AgentControlMessage> {
         ),
         (
             "frequency",
-            transceiver(Trx::FrequencyMessage(TrxFrequencyMessage {
+            transceiver(Rig::FrequencyMessage(RigFrequencyMessage {
                 vfo_id: 1,
                 frequency: 14_074_000,
             })),
         ),
         (
             "mode",
-            transceiver(Trx::ModeMessage(TrxModeMessage {
+            transceiver(Rig::ModeMessage(RigModeMessage {
                 vfo_id: 1,
-                mode: TrxVfoMode::Usb.into(),
+                mode: RigVfoMode::Usb.into(),
             })),
         ),
         (
             "band",
-            transceiver(Trx::BandMessage(TrxBandMessage {
+            transceiver(Rig::BandMessage(RigBandMessage {
                 vfo_id: 2,
                 band: Band::Band20m.into(),
             })),
         ),
         (
             "vfo_operation",
-            transceiver(Trx::TrxVfoMessage(TrxVfoOperationMessage {
+            transceiver(Rig::RigVfoMessage(RigVfoOperationMessage {
                 vfo_id: 1,
-                operation: TrxVfoOperation::BandDown.into(),
+                operation: RigVfoOperation::BandDown.into(),
             })),
         ),
         (
             "capabilities",
-            transceiver(Trx::TrxCapabilitiesMessage(TrxCapabilitiesMessage {
+            transceiver(Rig::RigCapabilitiesMessage(RigCapabilitiesMessage {
                 rig_model: 3073,
                 model_name: "IC-7300".into(),
                 manufacturer_name: "Icom".into(),
@@ -124,21 +123,21 @@ fn messages() -> BTreeMap<&'static str, AgentControlMessage> {
                     lower_frequency_hz: 30_000,
                     upper_frequency_hz: 74_800_000,
                     modes: vec![
-                        TrxVfoMode::Am.into(),
-                        TrxVfoMode::Cw.into(),
-                        TrxVfoMode::Usb.into(),
-                        TrxVfoMode::Lsb.into(),
+                        RigVfoMode::Am.into(),
+                        RigVfoMode::Cw.into(),
+                        RigVfoMode::Usb.into(),
+                        RigVfoMode::Lsb.into(),
                     ],
-                    vfo: vec![TrxVfoFlag::A.into(), TrxVfoFlag::B.into()],
-                    antenna: vec![TrxAntenna::TrxAntenna1.into()],
+                    vfo: vec![RigVfoFlag::A.into(), RigVfoFlag::B.into()],
+                    antenna: vec![RigAntenna::RigAntenna1.into()],
                     label: Some("HF/6m".into()),
                 }],
                 tx_frequency_ranges: vec![RigFrequencyRangeMessage {
                     list_id: 2,
                     lower_frequency_hz: 1_800_000,
                     upper_frequency_hz: 10_000_000_000,
-                    modes: vec![TrxVfoMode::Fm.into()],
-                    vfo: vec![TrxVfoFlag::Curr.into()],
+                    modes: vec![RigVfoMode::Fm.into()],
+                    vfo: vec![RigVfoFlag::Curr.into()],
                     antenna: vec![],
                     label: None,
                 }],
@@ -147,42 +146,42 @@ fn messages() -> BTreeMap<&'static str, AgentControlMessage> {
         ),
         (
             "level",
-            transceiver(Trx::LevelMessage(TrxLevelMessage {
+            transceiver(Rig::LevelMessage(RigLevelMessage {
                 vfo_id: 1,
-                level: TrxLevel::Squelch.into(),
+                level: RigLevel::Squelch.into(),
                 value: 0.5,
             })),
         ),
         (
             "function",
-            transceiver(Trx::FunctionMessage(TrxFunctionMessage {
+            transceiver(Rig::FunctionMessage(RigFunctionMessage {
                 vfo_id: 1,
-                function: TrxFunction::NoiseReduction.into(),
+                function: RigFunction::NoiseReduction.into(),
                 enabled: true,
             })),
         ),
         (
             "filter",
-            transceiver(Trx::FilterMessage(TrxFilterMessage {
+            transceiver(Rig::FilterMessage(RigFilterMessage {
                 vfo_id: 1,
                 width_hz: 2400,
             })),
         ),
         (
             "capabilities_controls",
-            transceiver(Trx::TrxCapabilitiesMessage(TrxCapabilitiesMessage {
+            transceiver(Rig::RigCapabilitiesMessage(RigCapabilitiesMessage {
                 rig_model: 1,
                 levels: vec![
-                    TrxLevelCapability {
-                        level: TrxLevel::Squelch.into(),
+                    RigLevelCapability {
+                        level: RigLevel::Squelch.into(),
                         readable: true,
                         settable: true,
                         min: 0.0,
                         max: 1.0,
                         step: 0.25,
                     },
-                    TrxLevelCapability {
-                        level: TrxLevel::Preamp.into(),
+                    RigLevelCapability {
+                        level: RigLevel::Preamp.into(),
                         readable: true,
                         settable: false,
                         min: 0.0,
@@ -190,14 +189,14 @@ fn messages() -> BTreeMap<&'static str, AgentControlMessage> {
                         step: 0.0,
                     },
                 ],
-                functions: vec![TrxFunctionCapability {
-                    function: TrxFunction::NoiseBlanker.into(),
+                functions: vec![RigFunctionCapability {
+                    function: RigFunction::NoiseBlanker.into(),
                     readable: true,
                     settable: true,
                 }],
                 preamp_db: vec![10, 20],
-                filters: vec![TrxModeFilters {
-                    mode: TrxVfoMode::Usb.into(),
+                filters: vec![RigModeFilters {
+                    mode: RigVfoMode::Usb.into(),
                     normal_width_hz: 2400,
                     widths_hz: vec![1800, 2400, 3000],
                 }],
