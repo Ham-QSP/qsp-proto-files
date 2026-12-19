@@ -1,6 +1,6 @@
 [package]
 name = "qsp-proto-files"
-version = "0.1.11"
+version = "0.2.0"
 edition = "2021"
 description = "Generated Rust bindings for QSP protobuf schemas."
 license = "MIT"

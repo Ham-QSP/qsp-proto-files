@@ -6,10 +6,10 @@ import { test } from "node:test";
 import { create, equals, fromBinary, toBinary } from "@bufbuild/protobuf";
 import {
   AgentControlMessageSchema,
-  AgentResource,
+  AgentSubsystem,
   Band,
-  ResourceState,
-  ResourceStep,
+  SubsystemState,
+  SubsystemStep,
   TrxAntenna,
   TrxFunction,
   TrxLevel,
@@ -50,15 +50,15 @@ const messages = {
         agentMessage: {
           case: "status",
           value: {
-            resources: [
+            subsystems: [
               {
-                resource: AgentResource.TRANSCEIVER,
-                state: ResourceState.IN_PROGRESS,
-                step: ResourceStep.TRANSCEIVER_CONNECTING,
+                subsystem: AgentSubsystem.TRANSCEIVER,
+                state: SubsystemState.INITIALIZATION,
+                step: SubsystemStep.TRANSCEIVER_CONNECTING,
               },
               {
-                resource: AgentResource.AUDIO,
-                state: ResourceState.ERROR,
+                subsystem: AgentSubsystem.AUDIO,
+                state: SubsystemState.ERROR,
                 errorMessage: "no audio input device",
               },
             ],
