@@ -6,7 +6,8 @@ use std::collections::BTreeMap;
 use prost::Message;
 use qsp_proto_files::qsp::message::v1::{
     agent_control_message, agent_message, transceiver_message, AgentControlMessage, AgentMessage,
-    AgentResource, AgentStatusMessage, Band, ResourceState, ResourceStatus, ResourceStep, HelloCommand, RigFrequencyRangeMessage, TransceiverMessage, TrxAntenna, TrxBandMessage,
+    AgentResource, AgentStatusMessage, Band, HelloCommand, ResourceState, ResourceStatus,
+    ResourceStep, RigFrequencyRangeMessage, TransceiverMessage, TrxAntenna, TrxBandMessage,
     TrxCapabilitiesMessage, TrxFilterMessage, TrxFrequencyMessage, TrxFunction,
     TrxFunctionCapability, TrxFunctionMessage, TrxLevel, TrxLevelCapability, TrxLevelMessage,
     TrxModeFilters, TrxModeMessage, TrxVfoFlag, TrxVfoMode, TrxVfoOperation,
@@ -65,24 +66,22 @@ fn messages() -> BTreeMap<&'static str, AgentControlMessage> {
             "status",
             AgentControlMessage {
                 message: Some(agent_control_message::Message::Agent(AgentMessage {
-                    agent_message: Some(agent_message::AgentMessage::Status(
-                        AgentStatusMessage {
-                            resources: vec![
-                                ResourceStatus {
-                                    resource: AgentResource::Transceiver.into(),
-                                    state: ResourceState::InProgress.into(),
-                                    step: ResourceStep::TransceiverConnecting.into(),
-                                    error_message: String::new(),
-                                },
-                                ResourceStatus {
-                                    resource: AgentResource::Audio.into(),
-                                    state: ResourceState::Error.into(),
-                                    step: ResourceStep::Unspecified.into(),
-                                    error_message: "no audio input device".into(),
-                                },
-                            ],
-                        },
-                    )),
+                    agent_message: Some(agent_message::AgentMessage::Status(AgentStatusMessage {
+                        resources: vec![
+                            ResourceStatus {
+                                resource: AgentResource::Transceiver.into(),
+                                state: ResourceState::InProgress.into(),
+                                step: ResourceStep::TransceiverConnecting.into(),
+                                error_message: String::new(),
+                            },
+                            ResourceStatus {
+                                resource: AgentResource::Audio.into(),
+                                state: ResourceState::Error.into(),
+                                step: ResourceStep::Unspecified.into(),
+                                error_message: "no audio input device".into(),
+                            },
+                        ],
+                    })),
                 })),
             },
         ),
