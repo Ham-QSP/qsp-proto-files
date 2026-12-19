@@ -125,6 +125,21 @@ const messages = {
       filters: [{ mode: RigVfoMode.USB, normalWidthHz: 2400, widthsHz: [1800, 2400, 3000] }],
     },
   }),
+  rit: transceiver({
+    case: "ritMessage",
+    value: { vfoId: 1, enabled: true, offsetHz: -500 },
+  }),
+  capabilities_rx: transceiver({
+    case: "rigCapabilitiesMessage",
+    value: {
+      levels: [
+        { level: RigLevel.ATTENUATOR, readable: true, settable: true, min: 0, max: 30, step: 0 },
+        { level: RigLevel.RF_GAIN, readable: true, settable: true, min: 0, max: 1, step: 0 },
+      ],
+      attenuatorDb: [10, 20, 30],
+      rit: { maxOffsetHz: 9990, switchable: true, readable: true, settable: true },
+    },
+  }),
   empty: create(AgentControlMessageSchema),
 };
 

@@ -70,6 +70,7 @@ message TransceiverMessage {
     RigFunctionMessage function_message = 7;
     RigFilterMessage filter_message = 8;
     RigPowerMessage power_message = 9;
+    RigRitMessage rit_message = 10;
   }
 }
 
@@ -129,6 +130,28 @@ message RigCapabilitiesMessage {
   repeated RigModeFilters filters = 9;
   // Absent: the rig can be neither read nor powered on or off from the agent
   RigPowerCapability power = 10;
+  // The values of the attenuator the rig offers, in dB (without 0, which is "off")
+  repeated uint32 attenuator_db = 11;
+  // Absent: the rig has no RIT
+  RigRitCapability rit = 12;
+}
+
+// The RIT (receiver incremental tuning): shifts the receive frequency only, read from the rig or set on it.
+// Without a switch of its own on the rig (see RigRitCapability.switchable), `enabled` false means an offset of 0.
+message RigRitMessage {
+  uint32 vfo_id = 1;
+  bool enabled = 2;
+  // Shift of the receive frequency, in Hz (negative: lower)
+  sint32 offset_hz = 3;
+}
+
+message RigRitCapability {
+  // The largest shift in either direction, in Hz
+  sint32 max_offset_hz = 1;
+  // The rig has an on/off switch of the RIT apart from the offset, which it then keeps while the RIT is off
+  bool switchable = 2;
+  bool readable = 3;
+  bool settable = 4;
 }
 
 // Whether the rig is on: read from the rig, or asked of it
@@ -191,6 +214,10 @@ enum RigLevel {
   RIG_LEVEL_NOISE_BLANKER = 3;
   // Preamplifier: gain in dB, 0 when off
   RIG_LEVEL_PREAMP = 4;
+  // Attenuator: attenuation in dB, 0 when off
+  RIG_LEVEL_ATTENUATOR = 5;
+  // RF gain of the receiver: 0.0 to 1.0
+  RIG_LEVEL_RF_GAIN = 6;
 }
 
 enum RigFunction {

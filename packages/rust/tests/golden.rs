@@ -9,7 +9,7 @@ use qsp_proto_files::qsp::message::v1::{
     AgentStatusMessage, AgentSubsystem, Band, HelloCommand, RigAntenna, RigBandMessage,
     RigCapabilitiesMessage, RigFilterMessage, RigFrequencyMessage, RigFrequencyRangeMessage,
     RigFunction, RigFunctionCapability, RigFunctionMessage, RigLevel, RigLevelCapability,
-    RigLevelMessage, RigModeFilters, RigModeMessage, RigVfoFlag, RigVfoMode, RigVfoOperation,
+    RigLevelMessage, RigModeFilters, RigModeMessage, RigRitCapability, RigRitMessage, RigVfoFlag, RigVfoMode, RigVfoOperation,
     RigVfoOperationMessage, SubsystemState, SubsystemStatus, SubsystemStep, TransceiverMessage,
 };
 
@@ -200,6 +200,45 @@ fn messages() -> BTreeMap<&'static str, AgentControlMessage> {
                     normal_width_hz: 2400,
                     widths_hz: vec![1800, 2400, 3000],
                 }],
+                ..Default::default()
+            })),
+        ),
+        (
+            "rit",
+            transceiver(Rig::RitMessage(RigRitMessage {
+                vfo_id: 1,
+                enabled: true,
+                offset_hz: -500,
+            })),
+        ),
+        (
+            "capabilities_rx",
+            transceiver(Rig::RigCapabilitiesMessage(RigCapabilitiesMessage {
+                levels: vec![
+                    RigLevelCapability {
+                        level: RigLevel::Attenuator.into(),
+                        readable: true,
+                        settable: true,
+                        min: 0.0,
+                        max: 30.0,
+                        step: 0.0,
+                    },
+                    RigLevelCapability {
+                        level: RigLevel::RfGain.into(),
+                        readable: true,
+                        settable: true,
+                        min: 0.0,
+                        max: 1.0,
+                        step: 0.0,
+                    },
+                ],
+                attenuator_db: vec![10, 20, 30],
+                rit: Some(RigRitCapability {
+                    max_offset_hz: 9990,
+                    switchable: true,
+                    readable: true,
+                    settable: true,
+                }),
                 ..Default::default()
             })),
         ),
