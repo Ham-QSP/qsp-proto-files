@@ -6,7 +6,10 @@ import { test } from "node:test";
 import { create, equals, fromBinary, toBinary } from "@bufbuild/protobuf";
 import {
   AgentControlMessageSchema,
+  AgentSubsystem,
   Band,
+  SubsystemState,
+  SubsystemStep,
   TrxAntenna,
   TrxFunction,
   TrxLevel,
@@ -38,6 +41,30 @@ const messages = {
     message: {
       case: "agent",
       value: { agentMessage: { case: "hello", value: { protocolVersionMajor: 1, protocolVersionMinor: 2 } } },
+    },
+  }),
+  status: create(AgentControlMessageSchema, {
+    message: {
+      case: "agent",
+      value: {
+        agentMessage: {
+          case: "status",
+          value: {
+            subsystems: [
+              {
+                subsystem: AgentSubsystem.TRANSCEIVER,
+                state: SubsystemState.INITIALIZATION,
+                step: SubsystemStep.TRANSCEIVER_CONNECTING,
+              },
+              {
+                subsystem: AgentSubsystem.AUDIO,
+                state: SubsystemState.ERROR,
+                errorMessage: "no audio input device",
+              },
+            ],
+          },
+        },
+      },
     },
   }),
   frequency: transceiver({ case: "frequencyMessage", value: { vfoId: 1, frequency: 14_074_000n } }),

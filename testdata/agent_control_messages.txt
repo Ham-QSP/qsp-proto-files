@@ -3,6 +3,7 @@
 # The messages themselves are built in packages/rust/tests/golden.rs and
 # packages/typescript/test/messages.test.mjs; both must produce these bytes.
 hello 0a060a0408011002
+status 0a2712250a060801100218010a1b0802100422156e6f20617564696f20696e70757420646576696365
 frequency 52090a070801109081db06
 mode 5206120408011002
 band 52061a0408021008
