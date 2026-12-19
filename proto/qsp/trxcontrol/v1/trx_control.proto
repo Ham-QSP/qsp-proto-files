@@ -12,7 +12,47 @@ message AgentControlMessage {
 message AgentMessage {
   oneof agent_message {
     HelloCommand hello = 1;
+    AgentStatusMessage status = 2;
   }
+}
+
+// Full snapshot of the state of the agent resources.
+message AgentStatusMessage {
+  repeated ResourceStatus resources = 1;
+}
+
+message ResourceStatus {
+  AgentResource resource = 1;
+  ResourceState state = 2;
+  // Refines IN_PROGRESS (and possibly ERROR).
+  ResourceStep step = 3;
+  // User-readable, set when the state is ERROR.
+  string error_message = 4;
+}
+
+enum AgentResource {
+  AGENT_RESOURCE_UNSPECIFIED = 0;
+  AGENT_RESOURCE_TRANSCEIVER = 1;
+  AGENT_RESOURCE_AUDIO = 2;
+  // Future: AGENT_RESOURCE_POWER_IO
+}
+
+enum ResourceState {
+  RESOURCE_STATE_UNSPECIFIED = 0;
+  RESOURCE_STATE_PENDING = 1;
+  RESOURCE_STATE_IN_PROGRESS = 2;
+  RESOURCE_STATE_READY = 3;
+  RESOURCE_STATE_ERROR = 4;
+}
+
+enum ResourceStep {
+  RESOURCE_STEP_UNSPECIFIED = 0;
+  // Opening the rig (Hamlib, including auto_power_on).
+  RESOURCE_STEP_TRANSCEIVER_CONNECTING = 1;
+  // Powering on a rig whose link is already open.
+  RESOURCE_STEP_TRANSCEIVER_POWERING_ON = 2;
+  RESOURCE_STEP_AUDIO_OPENING = 3;
+  RESOURCE_STEP_AUDIO_WAITING_FOR_TRANSCEIVER = 4;
 }
 message HelloCommand {
   uint32 protocol_version_major = 1;
