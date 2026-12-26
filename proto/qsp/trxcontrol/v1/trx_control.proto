@@ -71,6 +71,8 @@ message TransceiverMessage {
     RigFilterMessage filter_message = 8;
     RigPowerMessage power_message = 9;
     RigRitMessage rit_message = 10;
+    RigTransmitCommandMessage transmit_command_message = 11;
+    RigTransmitStateMessage transmit_state_message = 12;
   }
 }
 
@@ -134,6 +136,76 @@ message RigCapabilitiesMessage {
   repeated uint32 attenuator_db = 11;
   // Absent: the rig has no RIT
   RigRitCapability rit = 12;
+  // Absent: the rig cannot be put on the air from the agent (no PTT)
+  RigTransmitCapability transmit = 13;
+}
+
+// Asks the agent to transmit, to go on, or to stop. The agent answers with a RigTransmitStateMessage.
+message RigTransmitCommandMessage {
+  RigTransmitAction action = 1;
+}
+
+// Whether the rig is on the air, sent to every client when it changes. A refused request is told to its author only.
+message RigTransmitStateMessage {
+  RigTransmitState state = 1;
+  // The client that receives this message is the one that transmits
+  bool own = 2;
+  // Why the last transmission ended, or why the request was refused; unspecified while on the air
+  RigTransmitEnd end = 3;
+}
+
+message RigTransmitCapability {
+  // The client that receives this message has the right to transmit and to change the transmit settings
+  bool allowed = 1;
+  // The agent ends any transmission after this time
+  uint32 time_limit_seconds = 2;
+  // The rig can start a tuning of its antenna tuner (RIG_TRANSMIT_ACTION_TUNE)
+  bool tune = 3;
+}
+
+enum RigTransmitAction {
+  RIG_TRANSMIT_ACTION_UNSPECIFIED = 0;
+  // Go on the air with the voice of this client
+  RIG_TRANSMIT_ACTION_START = 1;
+  // Repeated by the client for as long as it transmits: without it, the agent ends the transmission
+  RIG_TRANSMIT_ACTION_KEEP_ALIVE = 2;
+  RIG_TRANSMIT_ACTION_STOP = 3;
+  // Tune the antenna tuner, which puts the rig on the air for a few seconds
+  RIG_TRANSMIT_ACTION_TUNE = 4;
+}
+
+enum RigTransmitState {
+  RIG_TRANSMIT_STATE_UNSPECIFIED = 0;
+  RIG_TRANSMIT_STATE_RECEIVE = 1;
+  RIG_TRANSMIT_STATE_TRANSMIT = 2;
+  // The antenna tuner is tuning
+  RIG_TRANSMIT_STATE_TUNE = 3;
+}
+
+enum RigTransmitEnd {
+  RIG_TRANSMIT_END_UNSPECIFIED = 0;
+  // Stopped by the client, or the tuning is done
+  RIG_TRANSMIT_END_RELEASED = 1;
+  // The time limit of the agent was reached
+  RIG_TRANSMIT_END_TIME_LIMIT = 2;
+  // The client no longer sent RIG_TRANSMIT_ACTION_KEEP_ALIVE
+  RIG_TRANSMIT_END_KEEP_ALIVE_LOST = 3;
+  // The client disconnected
+  RIG_TRANSMIT_END_CLIENT_GONE = 4;
+  // The rig is being powered off, or its connection closed
+  RIG_TRANSMIT_END_RIG_CLOSING = 5;
+  // The rig failed to go on the air
+  RIG_TRANSMIT_END_RIG_ERROR = 6;
+  // Refused: the client has no right to transmit
+  RIG_TRANSMIT_END_REFUSED_NOT_ALLOWED = 7;
+  // Refused: the rig is already on the air, or not yet back to receive
+  RIG_TRANSMIT_END_REFUSED_BUSY = 8;
+  // Refused: the rig does not transmit on this frequency or in this mode
+  RIG_TRANSMIT_END_REFUSED_FREQUENCY = 9;
+  // Refused: the agent has no audio output to the rig
+  RIG_TRANSMIT_END_REFUSED_NO_AUDIO = 10;
+  // Refused: the rig is off
+  RIG_TRANSMIT_END_REFUSED_RIG_OFF = 11;
 }
 
 // The RIT (receiver incremental tuning): shifts the receive frequency only, read from the rig or set on it.
@@ -218,12 +290,20 @@ enum RigLevel {
   RIG_LEVEL_ATTENUATOR = 5;
   // RF gain of the receiver: 0.0 to 1.0
   RIG_LEVEL_RF_GAIN = 6;
+  // Transmit power: 0.0 to 1.0 of the maximum of the rig
+  RIG_LEVEL_RF_POWER = 7;
+  // Speech compressor: 0.0 to 1.0
+  RIG_LEVEL_COMPRESSOR = 8;
 }
 
 enum RigFunction {
   RIG_FUNCTION_UNSPECIFIED = 0;
   RIG_FUNCTION_NOISE_REDUCTION = 1;
   RIG_FUNCTION_NOISE_BLANKER = 2;
+  // Speech compressor
+  RIG_FUNCTION_COMPRESSOR = 3;
+  // Automatic antenna tuner
+  RIG_FUNCTION_TUNER = 4;
 }
 
 enum RigVfoFlag {
