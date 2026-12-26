@@ -9,7 +9,9 @@ use qsp_proto_files::qsp::message::v1::{
     AgentStatusMessage, AgentSubsystem, Band, HelloCommand, RigAntenna, RigBandMessage,
     RigCapabilitiesMessage, RigFilterMessage, RigFrequencyMessage, RigFrequencyRangeMessage,
     RigFunction, RigFunctionCapability, RigFunctionMessage, RigLevel, RigLevelCapability,
-    RigLevelMessage, RigModeFilters, RigModeMessage, RigRitCapability, RigRitMessage, RigVfoFlag, RigVfoMode, RigVfoOperation,
+    RigLevelMessage, RigModeFilters, RigModeMessage, RigRitCapability, RigRitMessage,
+    RigTransmitAction, RigTransmitCapability, RigTransmitCommandMessage, RigTransmitEnd,
+    RigTransmitState, RigTransmitStateMessage, RigVfoFlag, RigVfoMode, RigVfoOperation,
     RigVfoOperationMessage, SubsystemState, SubsystemStatus, SubsystemStep, TransceiverMessage,
 };
 
@@ -238,6 +240,61 @@ fn messages() -> BTreeMap<&'static str, AgentControlMessage> {
                     switchable: true,
                     readable: true,
                     settable: true,
+                }),
+                ..Default::default()
+            })),
+        ),
+        (
+            "transmit_command",
+            transceiver(Rig::TransmitCommandMessage(RigTransmitCommandMessage {
+                action: RigTransmitAction::Start.into(),
+            })),
+        ),
+        (
+            "transmit_state",
+            transceiver(Rig::TransmitStateMessage(RigTransmitStateMessage {
+                state: RigTransmitState::Transmit.into(),
+                own: true,
+                end: RigTransmitEnd::Unspecified.into(),
+            })),
+        ),
+        (
+            "capabilities_tx",
+            transceiver(Rig::RigCapabilitiesMessage(RigCapabilitiesMessage {
+                levels: vec![
+                    RigLevelCapability {
+                        level: RigLevel::RfPower.into(),
+                        readable: true,
+                        settable: true,
+                        min: 0.05,
+                        max: 1.0,
+                        step: 0.0,
+                    },
+                    RigLevelCapability {
+                        level: RigLevel::Compressor.into(),
+                        readable: true,
+                        settable: true,
+                        min: 0.0,
+                        max: 1.0,
+                        step: 0.0,
+                    },
+                ],
+                functions: vec![
+                    RigFunctionCapability {
+                        function: RigFunction::Compressor.into(),
+                        readable: true,
+                        settable: true,
+                    },
+                    RigFunctionCapability {
+                        function: RigFunction::Tuner.into(),
+                        readable: true,
+                        settable: true,
+                    },
+                ],
+                transmit: Some(RigTransmitCapability {
+                    allowed: true,
+                    time_limit_seconds: 180,
+                    tune: true,
                 }),
                 ..Default::default()
             })),
