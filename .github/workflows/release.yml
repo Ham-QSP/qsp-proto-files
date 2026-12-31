@@ -24,11 +24,23 @@ jobs:
       - run: npm ci
       - run: npm run generate
       - run: npm run build
-      - run: npm --workspace @ham-qsp/proto-files publish
+      # A pre-release (v1.0.0-rc1) is not what `npm install` takes by default: npm
+      # wants a dist-tag of its own for it, and GitHub keeps the last release as "Latest"
+      - name: Publish the TypeScript package
+        run: |
+          case "$GITHUB_REF_NAME" in
+            *-*) dist_tag=next ;;
+            *) dist_tag=latest ;;
+          esac
+          npm --workspace @ham-qsp/proto-files publish --tag "$dist_tag"
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Create GitHub release
-        run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes
+        run: |
+          case "$GITHUB_REF_NAME" in
+            *-*) gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes --prerelease ;;
+            *) gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes ;;
+          esac
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -13,6 +13,9 @@ import {
   RigAntenna,
   RigFunction,
   RigLevel,
+  RigTransmitAction,
+  RigTransmitEnd,
+  RigTransmitState,
   RigVfoFlag,
   RigVfoMode,
   RigVfoOperation,
@@ -138,6 +141,29 @@ const messages = {
       ],
       attenuatorDb: [10, 20, 30],
       rit: { maxOffsetHz: 9990, switchable: true, readable: true, settable: true },
+    },
+  }),
+  transmit_command: transceiver({
+    case: "transmitCommandMessage",
+    value: { action: RigTransmitAction.START },
+  }),
+  transmit_state: transceiver({
+    case: "transmitStateMessage",
+    value: { state: RigTransmitState.TRANSMIT, own: true, end: RigTransmitEnd.UNSPECIFIED },
+  }),
+  capabilities_tx: transceiver({
+    case: "rigCapabilitiesMessage",
+    value: {
+      levels: [
+        // Rounded to a 32-bit float, as it is once decoded
+        { level: RigLevel.RF_POWER, readable: true, settable: true, min: Math.fround(0.05), max: 1, step: 0 },
+        { level: RigLevel.COMPRESSOR, readable: true, settable: true, min: 0, max: 1, step: 0 },
+      ],
+      functions: [
+        { function: RigFunction.COMPRESSOR, readable: true, settable: true },
+        { function: RigFunction.TUNER, readable: true, settable: true },
+      ],
+      transmit: { allowed: true, timeLimitSeconds: 180, tune: true },
     },
   }),
   empty: create(AgentControlMessageSchema),

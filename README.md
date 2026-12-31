@@ -38,6 +38,8 @@ When a message changes, update the golden bytes in `testdata/agent_control_messa
 
 The `.github/workflows/release.yml` workflow then publishes the TypeScript package to GitHub Packages and creates the GitHub release with generated notes. Do not create the release manually beforehand.
 
+A version with a suffix (`v1.0.0-rc1`) is a pre-release: npm tag `next`, and the latest release stays the previous one.
+
 ## License
 
 [MIT](LICENSE)
